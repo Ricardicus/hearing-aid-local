@@ -1,0 +1,9 @@
+.build/
+.whisper/
+*.log
+*.bin
+*.part
+*.dylib
+__pycache__/
+.DS_Store
+mobile/

@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="sv">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Direkttext · Svenska</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#101519;color:#f8fafb;font:18px -apple-system,BlinkMacSystemFont,sans-serif;height:100dvh;display:flex;flex-direction:column}
+header,footer,.group{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header,footer{padding:20px 4vw;justify-content:space-between}
+header{border-bottom:1px solid #354148}
+b{font-size:23px}
+small{color:#b9c9d1;font-size:16px}
+button{color:inherit;background:#253139;font:inherit;font-weight:600;min-height:50px;border:1px solid #475862;padding:0 18px;border-radius:12px;cursor:pointer}
+button:hover{filter:brightness(1.25)}
+:focus-visible{outline:3px solid #ffdc72;outline-offset:2px}
+button:disabled{opacity:.6}
+#toggle{background:#80efd0;color:#09241e;border:0}
+#toggle.on{background:#ffb5a6;color:#35100d}
+main{flex:1;overflow:auto;padding:3vh 5vw;overflow-wrap:anywhere;line-height:1.28;font-size:var(--size,52px);font-weight:550}
+p{margin:0 0 .58em}
+#previous{color:#c6d6df}
+#draft{color:#fff}
+#display{gap:8px}
+#display select{min-height:44px}
+#hint{color:#b9c9d1;font-size:clamp(26px,4vw,48px);max-width:22em;margin-top:10vh}
+footer{border-top:1px solid #354148}
+select,input{font:inherit;max-width:45vw;accent-color:#80efd0}select{max-width:min(260px,65vw);color:white;background:#253139;padding:8px;border-radius:8px}meter{width:100px;accent-color:#80efd0}
+
+@media(max-width:650px){header,footer{padding:12px}button{padding:0 12px}small{font-size:14px}}
+</style>
+<header>
+<div class="group"><b>Direkttext</b><small>KB-Whisper Small · Svenska · Lokalt på din Mac</small></div>
+<div class="group" id="display">
+<label for="retention">Textvisning</label>
+<select id="retention">
+<option value="auto">Auto · 3 sekunder</option>
+<option value="silence">Rensa vid tystnad</option>
+<optgroup label="Behåll senaste fraserna">
+<option value="1">Senaste frasen</option>
+<option value="2">Senaste 2 fraserna</option>
+<option value="3">Senaste 3 fraserna</option>
+<option value="4">Senaste 4 fraserna</option>
+<option value="5">Senaste 5 fraserna</option>
+<option value="10">Senaste 10 fraserna</option>
+<option value="20">Senaste 20 fraserna</option>
+<option value="50">Senaste 50 fraserna</option>
+</optgroup>
+<option value="all">Tills jag rensar</option>
+</select>
+<label id="pause-setting" hidden>Efter
+<select id="pause" aria-label="Sekunder av tystnad före rensning">
+<option value="2">2 s</option>
+<option value="3" selected>3 s</option>
+<option value="5">5 s</option>
+<option value="10">10 s</option>
+<option value="30">30 s</option>
+</select>
+</label>
+</div>
+<div class="group">
+<button id="minus" aria-label="Minska textstorlek">A−</button>
+<button id="plus" aria-label="Öka textstorlek">A+</button>
+<button id="clear">Rensa</button>
+</div>
+</header>
+<main tabindex="0" aria-label="Undertexter">
+<div id="hint">Tryck på Starta och tillåt mikrofonen. Tal på svenska visas här.</div>
+<div id="previous"></div>
+<p id="draft" aria-live="polite"></p>
+</main>
+
+<footer>
+<div class="group">
+<label>Mikrofon <select id="device"><option value="">Systemets val</option></select></label>
+<label class="group">Förstärkning <input id="gain" type="range" min="10" max="400" step="10" value="100"><output for="gain" id="level">100 %</output></label>
+</div>
+<div class="group"><meter min="0" max="1" value="0" aria-label="Mikrofonnivå"></meter><span role="status" id="status">Mikrofon av</span></div>
+<button id="toggle">Starta</button>
+</footer>
+<script src="/app.js"></script>
+</html>
