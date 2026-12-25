@@ -56,6 +56,73 @@ for (const select of [retention, pause]) {
 }
 applyRetention()
 
+const model = $('#model')
+let activeModel, catalog
+function modelHeaders() {
+  return {'Content-Type':'application/octet-stream','X-Caption-Model':model.value}
+}
+function modelLabel(item) {
+  const name = item.key[0].toUpperCase()+item.key.slice(1)
+  const size = Math.round(item.bytes/1e6)+' MB'
+  return name+' · '+size+(item.key===catalog.default ? ' · standard' : '')+
+    (item.installed ? '' : ' · hämta')
+}
+async function switchModel() {
+  const item = catalog.models.find(m=>m.key===model.value)
+  const name = item.key[0].toUpperCase()+item.key.slice(1)
+  model.disabled = toggle.disabled = true
+  const loading = 'Startar KB-Whisper '+name+' …'
+  statusLine.textContent = item.installed ? loading : 'Hämtar '+name+' …'
+  try {
+    const response = await fetch('/model',{method:'POST',headers:modelHeaders(),body:new Uint8Array(0)})
+    if (!response.ok) throw Error()
+    const reader = response.body.getReader(), decoder = new TextDecoder()
+    let pending = ''
+    while (true) {
+      const {value,done} = await reader.read()
+      if (done) throw Error()
+      const lines = (pending+decoder.decode(value,{stream:true})).split('\n')
+      pending = lines.pop()
+      for (const line of lines) {
+        const event = JSON.parse(line)
+        if (event.ready) {
+          activeModel = localStorage.captionModel = item.key
+          item.installed = true
+          model.selectedOptions[0].textContent = modelLabel(item)
+          statusLine.textContent = 'Mikrofon av'
+          return
+        }
+        if (event.error) {
+          statusLine.textContent = event.error
+          return
+        }
+        statusLine.textContent = event.bytes===item.bytes ? loading :
+          'Hämtar '+name+' · '+Math.floor(event.bytes*100/item.bytes)+' %'
+      }
+    }
+  } catch {
+    statusLine.textContent = 'Kunde inte byta modell. Ladda om sidan och försök igen.'
+  } finally {
+    model.value = activeModel
+    model.disabled = toggle.disabled = false
+  }
+}
+model.onchange = switchModel
+async function loadModels() {
+  const response = await fetch('/models')
+  if (!response.ok) throw Error()
+  catalog = await response.json()
+  model.replaceChildren(...catalog.models.map(item=>new Option(modelLabel(item),item.key)))
+  activeModel = catalog.active
+  const saved = catalog.models.find(m=>m.key===localStorage.captionModel && m.installed)
+  model.value = saved?.key || activeModel
+  if (model.value!==activeModel) return switchModel()
+  model.disabled = toggle.disabled = false
+}
+loadModels().catch(()=>{
+  statusLine.textContent = 'Kan inte läsa modellerna. Starta om Direkttext.'
+})
+
 const gain = $('#gain'), device = $('#device')
 gain.value = localStorage.micGain || '100'
 gain.oninput = () => {
@@ -97,7 +164,7 @@ function release() {
 function fail(message) {
   release()
   reset()
-  toggle.disabled = false
+  model.disabled = toggle.disabled = false
   statusLine.textContent = message
 }
 // Re-decode the current phrase so Whisper can revise incomplete words.
@@ -107,7 +174,7 @@ async function update() {
   if (!blocks.length) {
     if (!running) {
       statusLine.textContent = 'Mikrofon av'
-      toggle.disabled = false
+      model.disabled = toggle.disabled = false
     }
     return
   }
@@ -120,12 +187,16 @@ async function update() {
   for (let i=0;i<count;i++) pcm.set(blocks[i],i*1600)
   try {
     const res = await fetch('/caption',{
-      method:'POST',headers:{'Content-Type':'application/octet-stream'},
+      method:'POST',headers:modelHeaders(),
       body:pcm,signal:AbortSignal.timeout(20000)
     })
     if (!res.ok) throw Error()
-    const {text,end} = await res.json()
+    const {text,end,model:changed} = await res.json()
     if (id !== generation) return
+    if (changed) {
+      model.value = activeModel = changed
+      return fail('Modellen ändrades i ett annat fönster. Tryck på Starta igen.')
+    }
     if (text) show(text)
     // Silero reports the last speech sample relative to this overlapping
     // buffer. Measure silence on the audio timeline, independent of CPU lag.
@@ -160,7 +231,7 @@ toggle.onclick = async () => {
     update()
     return
   }
-  device.disabled = true
+  device.disabled = model.disabled = true
   statusLine.textContent = 'Väntar på mikrofonen …'
   try {
     context = new AudioContext()
@@ -181,7 +252,7 @@ toggle.onclick = async () => {
     toggle.className = 'on'
     toggle.textContent = 'Stoppa'
     toggle.disabled = false
-    statusLine.textContent = 'Lyssnar · Stoppa för att byta mikrofon'
+    statusLine.textContent = 'Lyssnar · Stoppa för att byta modell eller mikrofon'
     node.port.onmessage = ({data}) => {
       if (!running) return
       const factor = Number(gain.value)/100

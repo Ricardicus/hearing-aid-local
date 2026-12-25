@@ -11,7 +11,7 @@ model() {
     mv "$1.part" "$1"
   fi
 }
-model kb-small.bin https://huggingface.co/KBLab/kb-whisper-small/resolve/3564d61a42fc210ceaa55a22a96dd64478959c78/ggml-model-q5_0.bin 6768836a51abc902e420c613153e6d418c90ea2774e913274d02ab23170225b7
+python3 models.py
 model silero.bin https://huggingface.co/ggml-org/whisper-vad/resolve/main/ggml-silero-v5.1.2.bin 29940d98d42b91fbd05ce489f3ecf7c72f0a42f027e4875919a28fb4c04ea2cf
 cmake -S .whisper -B .build -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=OFF -DWHISPER_BUILD_TESTS=OFF -DGGML_METAL_EMBED_LIBRARY=ON
 cmake --build .build --target whisper -j6

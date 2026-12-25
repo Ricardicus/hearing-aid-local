@@ -22,7 +22,8 @@ p{margin:0 0 .58em}
 #previous{color:#c6d6df}
 #draft{color:#fff}
 #display{gap:8px}
-#display select{min-height:44px}
+header select{min-height:44px}
+#model{max-width:min(310px,80vw)}
 #hint{color:#b9c9d1;font-size:clamp(26px,4vw,48px);max-width:22em;margin-top:10vh}
 footer{border-top:1px solid #354148}
 select,input{font:inherit;max-width:45vw;accent-color:#80efd0}select{max-width:min(260px,65vw);color:white;background:#253139;padding:8px;border-radius:8px}meter{width:100px;accent-color:#80efd0}
@@ -30,7 +31,11 @@ select,input{font:inherit;max-width:45vw;accent-color:#80efd0}select{max-width:m
 @media(max-width:650px){header,footer{padding:12px}button{padding:0 12px}small{font-size:14px}}
 </style>
 <header>
-<div class="group"><b>Direkttext</b><small>KB-Whisper Small · Svenska · Lokalt på din Mac</small></div>
+<div class="group"><b>Direkttext</b><small>Svenska · Lokalt på din Mac</small></div>
+<div class="group">
+<label for="model">KB-Whisper</label>
+<select id="model" disabled><option>Läser in modeller …</option></select>
+</div>
 <div class="group" id="display">
 <label for="retention">Textvisning</label>
 <select id="retention">
@@ -76,7 +81,7 @@ select,input{font:inherit;max-width:45vw;accent-color:#80efd0}select{max-width:m
 <label class="group">Förstärkning <input id="gain" type="range" min="10" max="400" step="10" value="100"><output for="gain" id="level">100 %</output></label>
 </div>
 <div class="group"><meter min="0" max="1" value="0" aria-label="Mikrofonnivå"></meter><span role="status" id="status">Mikrofon av</span></div>
-<button id="toggle">Starta</button>
+<button id="toggle" disabled>Starta</button>
 </footer>
 <script src="/app.js"></script>
 </html>

@@ -5,13 +5,22 @@
 
 static whisper_context *model;
 static whisper_vad_context *vad;
-extern "C" bool setup() {
+// The server serializes switches and transcription. Keep the current
+// context usable if the replacement cannot be initialized.
+extern "C" bool load_model(const char *path) {
     auto params = whisper_context_default_params();
-    model = whisper_init_from_file_with_params("kb-small.bin", params);
+    auto next = whisper_init_from_file_with_params(path, params);
+    if (!next) return false;
+    if (model) whisper_free(model);
+    model = next;
+    return true;
+}
+
+extern "C" bool setup() {
     auto v = whisper_vad_default_context_params();
     v.use_gpu = false;
     vad = whisper_vad_init_from_file_with_params("silero.bin", v);
-    return model && vad;
+    return vad != nullptr;
 }
 
 // Called serially. Return the last detected speech position in samples.

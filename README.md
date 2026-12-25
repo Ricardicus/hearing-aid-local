@@ -10,7 +10,15 @@ Dubbelklicka på **Start.command** i Finder. Låt Terminal vara öppet.
 
 Ljudet går från webbläsaren till en lokal server på din Mac. Programmet sparar varken ljud eller text på disk. Texten försvinner när sidan laddas om. Webbläsaren kommer ihåg textvisning, tid för tystnad, textstorlek och förstärkning. engine.log innehåller teknisk information om ljudbehandlingen.
 
-Silero identifierar tal. [KB-Whisper Small](https://huggingface.co/KBLab/kb-whisper-small) (Q5_0) tolkar svenska i avsnitt på upp till nio sekunder. Ord kan bli fel eller falla bort, särskilt vid överlappande tal, bakgrundsljud och långa meningar utan pauser.
+Silero identifierar tal. KB-Whisper tolkar svenska i avsnitt på upp till nio sekunder. Ord kan bli fel eller falla bort, särskilt vid överlappande tal, bakgrundsljud och långa meningar utan pauser.
+
+## Välj talmodell
+
+Tryck på **Stoppa**, välj modell under **KB-Whisper** högst upp och tryck på **Starta**. [Small](https://huggingface.co/KBLab/kb-whisper-small) är standard. Webbläsaren kommer ihåg ditt senaste val.
+
+Alla modeller använder Q5_0. Tiny (30 MB) och Base (55 MB) passar om du vill ha kortare väntetid. Small (175 MB) är den ursprungliga modellen. Medium (539 MB) kräver mer arbetsminne.
+
+Menyn visar modellfilens storlek i MB även när modellen är installerad. **Hämta** betyder att filen saknas. När du väljer modellen hämtas den från KBLab på Hugging Face och kontrolleras innan den används. Därefter kan du använda den utan internet.
 
 ## Textvisning
 

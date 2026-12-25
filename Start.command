@@ -9,7 +9,7 @@ if ready; then
   open "$url/"
   exit
 fi
-if [ ! -f speech.dylib ] || [ ! -f kb-small.bin ] || [ ! -f silero.bin ]; then
+if [ ! -f speech.dylib ] || [ speech.cpp -nt speech.dylib ] || [ ! -f kb-small.bin ] || [ ! -f silero.bin ]; then
   bash build.sh
 fi
 echo "Startar Direkttext …"
